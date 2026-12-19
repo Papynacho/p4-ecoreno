@@ -1,5 +1,6 @@
-from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.db import models
+
 
 # Create your models here.
 class Role(models.TextChoices):
@@ -33,4 +34,3 @@ class User(AbstractUser):
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["nom"]
     objects = UserManager()
-
