@@ -8,6 +8,9 @@ class Client(models.Model):
     telephone = models.CharField(max_length=20, blank=True)
     adresse_logement = models.CharField(max_length=100)
 
+    def __str__(self):
+        return self.nom
+
 
 class TypeRenovation(models.TextChoices):
     ISOLATION = "ISOLATION", "Isolation"
@@ -46,3 +49,6 @@ class Demande(models.Model):
     employe = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="demandes"
     )
+
+    def __str__(self):
+        return self.reference
