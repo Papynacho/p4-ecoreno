@@ -13,9 +13,12 @@ TRANSITIONS = {
 class TransitionInterdite(Exception):
     """Raised when a status transition is not allowed by the workflow."""
 
-def changer_statut(demande,nouveau_statut):
-    if  nouveau_statut not in TRANSITIONS[demande.statut]:
-        raise TransitionInterdite(f"La transition de {demande.statut} à {nouveau_statut} est interdite")
+
+def changer_statut(demande, nouveau_statut):
+    if nouveau_statut not in TRANSITIONS[demande.statut]:
+        raise TransitionInterdite(
+            f"La transition de {demande.statut} à {nouveau_statut} est interdite"
+        )
     demande.statut = nouveau_statut
     demande.save()
     return demande
