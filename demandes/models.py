@@ -32,9 +32,7 @@ class Statut(models.TextChoices):
 class Demande(models.Model):
     reference = models.CharField(max_length=100, unique=True)
     description = models.TextField(max_length=200)
-    type_renovation = models.CharField(
-        max_length=11, choices=TypeRenovation.choices
-    )
+    type_renovation = models.CharField(max_length=11, choices=TypeRenovation.choices)
     statut = models.CharField(
         max_length=20, choices=Statut.choices, default=Statut.RECUE
     )
