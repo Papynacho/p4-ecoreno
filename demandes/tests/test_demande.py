@@ -2,6 +2,7 @@ from decimal import Decimal
 
 import pytest
 from django.db import IntegrityError
+from django.db.models import ProtectedError
 
 from demandes.models import Demande, TypeRenovation
 
@@ -41,3 +42,19 @@ def test_create_demande_with_same_reference_fails(
             employe=employe_for_test,
             montant_estime=Decimal("200.00"),
         )
+
+
+@pytest.mark.django_db
+def test_delete_client_with_demande_fail(
+    employe_for_test, client_for_test, demande_for_test
+):
+    with pytest.raises(ProtectedError):
+        client_for_test.delete()
+
+
+@pytest.mark.django_db
+def test_delete_employe_with_demande_fail(
+    employe_for_test, client_for_test, demande_for_test
+):
+    with pytest.raises(ProtectedError):
+        employe_for_test.delete()
