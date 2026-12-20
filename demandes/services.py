@@ -20,7 +20,7 @@ class MontantRequis(Exception):
 
 
 class NonAutorise(Exception):
-    """Raised when a user may not modify a demand assigned to another employee."""
+    """Raised when a user lacks the rights for the requested action."""
 
 
 def changer_statut(demande, nouveau_statut, utilisateur):
@@ -37,5 +37,15 @@ def changer_statut(demande, nouveau_statut, utilisateur):
             "Un montant est requis pour la transition vers Devis Envoyé"
         )
     demande.statut = nouveau_statut
+    demande.save()
+    return demande
+
+
+def changer_assignation(demande, nouvel_employe, utilisateur):
+    if utilisateur.role != Role.ADMIN:
+        raise NonAutorise(
+            f"Vous n'avez pas l'autorisation de réassigner cette demande :  {demande.reference}"
+        )
+    demande.employe = nouvel_employe
     demande.save()
     return demande

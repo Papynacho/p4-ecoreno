@@ -5,6 +5,7 @@ from demandes.services import (
     MontantRequis,
     NonAutorise,
     TransitionInterdite,
+    changer_assignation,
     changer_statut,
 )
 
@@ -82,3 +83,22 @@ def test_autre_employe_transition_interdite_fail(
         changer_statut(demande_for_test, Statut.TERMINEE, autre_employe_for_test)
     demande_for_test.refresh_from_db()
     assert demande_for_test.statut == Statut.RECUE
+
+
+@pytest.mark.django_db
+def test_reassignation_admin_success(
+    demande_for_test, autre_employe_for_test, admin_for_test
+):
+    changer_assignation(demande_for_test, autre_employe_for_test, admin_for_test)
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.employe == autre_employe_for_test
+
+
+@pytest.mark.django_db
+def test_reassignation_employe_fail(
+    demande_for_test, autre_employe_for_test, employe_for_test
+):
+    with pytest.raises(NonAutorise):
+        changer_assignation(demande_for_test, autre_employe_for_test, employe_for_test)
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.employe == employe_for_test
