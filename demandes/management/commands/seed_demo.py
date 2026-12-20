@@ -1,6 +1,5 @@
 from decimal import Decimal
 
-
 from django.core.management.base import BaseCommand
 
 from accounts.models import User
@@ -132,7 +131,7 @@ class Command(BaseCommand):
             email_client,
             email_employe,
         ) in demandes:
-            demande, created = Demande.objects.get_or_create(
+            _, created = Demande.objects.get_or_create(
                 reference=reference,
                 defaults={
                     "description": description,
