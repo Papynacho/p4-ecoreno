@@ -14,10 +14,18 @@ class TransitionInterdite(Exception):
     """Raised when a status transition is not allowed by the workflow."""
 
 
+class MontantRequis(Exception):
+    """Raised when a transition from EN_QUALIFICATION to DEVIS_ENVOYE has no amount in montant_estime."""
+
+
 def changer_statut(demande, nouveau_statut):
     if nouveau_statut not in TRANSITIONS[demande.statut]:
         raise TransitionInterdite(
             f"La transition de {demande.statut} à {nouveau_statut} est interdite"
+        )
+    if nouveau_statut == Statut.DEVIS_ENVOYE and demande.montant_estime is None:
+        raise MontantRequis(
+            "Un montant est requis pour la transition vers Devis Envoyé"
         )
     demande.statut = nouveau_statut
     demande.save()
