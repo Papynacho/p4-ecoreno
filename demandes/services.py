@@ -1,3 +1,4 @@
+from accounts.models import Role
 from demandes.models import Statut
 
 TRANSITIONS = {
@@ -18,7 +19,15 @@ class MontantRequis(Exception):
     """Raised when a transition from EN_QUALIFICATION to DEVIS_ENVOYE has no amount in montant_estime."""
 
 
-def changer_statut(demande, nouveau_statut):
+class NonAutorise(Exception):
+    """Raised when a user may not modify a demand assigned to another employee."""
+
+
+def changer_statut(demande, nouveau_statut, utilisateur):
+    if utilisateur.role != Role.ADMIN and demande.employe_id != utilisateur.pk:
+        raise NonAutorise(
+            f"Vous n'avez pas l'autorisation de modifier cette demande :  {demande.reference}"
+        )
     if nouveau_statut not in TRANSITIONS[demande.statut]:
         raise TransitionInterdite(
             f"La transition de {demande.statut} à {nouveau_statut} est interdite"

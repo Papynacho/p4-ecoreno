@@ -7,9 +7,23 @@ from demandes.models import Client, Demande, TypeRenovation
 
 
 @pytest.fixture
+def admin_for_test():
+    return User.objects.create_superuser(
+        email="admin@test.com", nom="Admin", password="test123"
+    )
+
+
+@pytest.fixture
 def employe_for_test():
     return User.objects.create_user(
-        email="test@test.com", nom="Pierre", password="test123"
+        email="pierre@test.com", nom="Pierre", password="test123"
+    )
+
+
+@pytest.fixture
+def autre_employe_for_test():
+    return User.objects.create_user(
+        email="jacqueline@test.com", nom="Jacqueline", password="test123"
     )
 
 

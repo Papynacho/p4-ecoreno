@@ -1,51 +1,83 @@
 import pytest
 
 from demandes.models import Statut
-from demandes.services import MontantRequis, TransitionInterdite, changer_statut
+from demandes.services import (
+    MontantRequis,
+    NonAutorise,
+    TransitionInterdite,
+    changer_statut,
+)
 
 
 @pytest.mark.django_db
-def test_recue_en_qualification_success(demande_for_test):
-    changer_statut(demande_for_test, Statut.EN_QUALIFICATION)
+def test_recue_en_qualification_success(demande_for_test, employe_for_test):
+    changer_statut(demande_for_test, Statut.EN_QUALIFICATION, employe_for_test)
     demande_for_test.refresh_from_db()
     assert demande_for_test.statut == Statut.EN_QUALIFICATION
 
 
 @pytest.mark.django_db
-def test_recue_terminee_fail(demande_for_test):
+def test_recue_terminee_fail(demande_for_test, employe_for_test):
     with pytest.raises(TransitionInterdite):
-        changer_statut(demande_for_test, Statut.TERMINEE)
+        changer_statut(demande_for_test, Statut.TERMINEE, employe_for_test)
     demande_for_test.refresh_from_db()
     assert demande_for_test.statut == Statut.RECUE
 
 
 @pytest.mark.django_db
-def test_terminee_en_qualification_fail(demande_for_test):
+def test_terminee_en_qualification_fail(demande_for_test, employe_for_test):
     demande_for_test.statut = Statut.TERMINEE
     demande_for_test.save()
     demande_for_test.refresh_from_db()
     with pytest.raises(TransitionInterdite):
-        changer_statut(demande_for_test, Statut.EN_QUALIFICATION)
+        changer_statut(demande_for_test, Statut.EN_QUALIFICATION, employe_for_test)
     assert demande_for_test.statut == Statut.TERMINEE
 
 
 @pytest.mark.django_db
-def test_en_qualification_vers_devis_envoye_fail(demande_for_test):
+def test_en_qualification_vers_devis_envoye_fail(demande_for_test, employe_for_test):
     demande_for_test.montant_estime = None
     demande_for_test.statut = Statut.EN_QUALIFICATION
     demande_for_test.save()
     demande_for_test.refresh_from_db()
     with pytest.raises(MontantRequis):
-        changer_statut(demande_for_test, Statut.DEVIS_ENVOYE)
+        changer_statut(demande_for_test, Statut.DEVIS_ENVOYE, employe_for_test)
         demande_for_test.refresh_from_db()
     assert demande_for_test.statut == Statut.EN_QUALIFICATION
 
 
 @pytest.mark.django_db
-def test_en_qualification_vers_devis_envoye_success(demande_for_test):
+def test_en_qualification_vers_devis_envoye_success(demande_for_test, employe_for_test):
     demande_for_test.statut = Statut.EN_QUALIFICATION
     demande_for_test.save()
     demande_for_test.refresh_from_db()
-    changer_statut(demande_for_test, Statut.DEVIS_ENVOYE)
+    changer_statut(demande_for_test, Statut.DEVIS_ENVOYE, employe_for_test)
     demande_for_test.refresh_from_db()
     assert demande_for_test.statut == Statut.DEVIS_ENVOYE
+
+
+@pytest.mark.django_db
+def test_autre_employe_non_autorise_fail(demande_for_test, autre_employe_for_test):
+    with pytest.raises(NonAutorise):
+        changer_statut(
+            demande_for_test, Statut.EN_QUALIFICATION, autre_employe_for_test
+        )
+        demande_for_test.refresh_from_db()
+        assert demande_for_test.statut == Statut.RECUE
+
+
+@pytest.mark.django_db
+def test_admin_non_assigne_success(demande_for_test, admin_for_test):
+    changer_statut(demande_for_test, Statut.EN_QUALIFICATION, admin_for_test)
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.statut == Statut.EN_QUALIFICATION
+
+
+@pytest.mark.django_db
+def test_autre_employe_transition_interdite_fail(
+    demande_for_test, autre_employe_for_test
+):
+    with pytest.raises(NonAutorise):
+        changer_statut(demande_for_test, Statut.TERMINEE, autre_employe_for_test)
+        demande_for_test.refresh_from_db()
+        assert demande_for_test.statut == Statut.RECUE
