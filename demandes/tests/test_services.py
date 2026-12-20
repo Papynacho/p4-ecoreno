@@ -1,12 +1,13 @@
 import pytest
 
-from demandes.models import Statut
+from demandes.models import Demande, Statut
 from demandes.services import (
     MontantRequis,
     NonAutorise,
     TransitionInterdite,
     changer_assignation,
     changer_statut,
+    supprimer_demande,
 )
 
 
@@ -102,3 +103,29 @@ def test_reassignation_employe_fail(
         changer_assignation(demande_for_test, autre_employe_for_test, employe_for_test)
     demande_for_test.refresh_from_db()
     assert demande_for_test.employe == employe_for_test
+
+
+@pytest.mark.parametrize("statut", [Statut.TERMINEE, Statut.REFUSEE])
+@pytest.mark.django_db
+def test_suppression_statut_final_fail(demande_for_test, admin_for_test, statut):
+    demande_for_test.statut = statut
+    demande_for_test.save()
+    pk = demande_for_test.pk
+    with pytest.raises(TransitionInterdite):
+        supprimer_demande(demande_for_test, admin_for_test)
+    assert Demande.objects.filter(pk=pk).exists()
+
+
+@pytest.mark.django_db
+def test_suppression_admin_success(demande_for_test, admin_for_test):
+    pk = demande_for_test.pk
+    supprimer_demande(demande_for_test, admin_for_test)
+    assert not Demande.objects.filter(pk=pk).exists()
+
+
+@pytest.mark.django_db
+def test_suppression_employe_fail(demande_for_test, employe_for_test):
+    pk = demande_for_test.pk
+    with pytest.raises(NonAutorise):
+        supprimer_demande(demande_for_test, employe_for_test)
+    assert Demande.objects.filter(pk=pk).exists()

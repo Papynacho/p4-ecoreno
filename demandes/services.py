@@ -10,9 +10,11 @@ TRANSITIONS = {
     Statut.REFUSEE: set(),
 }
 
+STATUTS_FINAUX = {statut for statut, suivants in TRANSITIONS.items() if not suivants}
+
 
 class TransitionInterdite(Exception):
-    """Raised when a status transition is not allowed by the workflow."""
+    """Raised when a status change or a deletion is not allowed by the workflow."""
 
 
 class MontantRequis(Exception):
@@ -49,3 +51,15 @@ def changer_assignation(demande, nouvel_employe, utilisateur):
     demande.employe = nouvel_employe
     demande.save()
     return demande
+
+
+def supprimer_demande(demande, utilisateur):
+    if utilisateur.role != Role.ADMIN:
+        raise NonAutorise(
+            f"Vous n'avez pas l'autorisation de supprimer cette demande :  {demande.reference} - Contacter l'administrateur"
+        )
+    if demande.statut in STATUTS_FINAUX:
+        raise TransitionInterdite(
+            "Action interdite - Une demande en statut Terminé ou Refusé ne peut être supprimée"
+        )
+    demande.delete()
