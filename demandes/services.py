@@ -1,5 +1,7 @@
+from decimal import Decimal
+
 from accounts.models import Role
-from demandes.models import Statut
+from demandes.models import Statut, TypeRenovation
 
 TRANSITIONS = {
     Statut.RECUE: {Statut.EN_QUALIFICATION},
@@ -11,6 +13,14 @@ TRANSITIONS = {
 }
 
 STATUTS_FINAUX = {statut for statut, suivants in TRANSITIONS.items() if not suivants}
+
+BAREME_MONTANT = {
+    TypeRenovation.ISOLATION: Decimal("500.00"),
+    TypeRenovation.CHAUFFAGE: Decimal("500.00"),
+    TypeRenovation.VENTILATION: Decimal("500.00"),
+    TypeRenovation.MENUISERIES: Decimal("500.00"),
+    TypeRenovation.AUTRE: None,
+}
 
 
 class TransitionInterdite(Exception):
@@ -25,7 +35,7 @@ class NonAutorise(Exception):
     """Raised when a user lacks the rights for the requested action."""
 
 
-def changer_statut(demande, nouveau_statut, utilisateur):
+def changer_statut(demande, nouveau_statut: Statut, utilisateur):
     if utilisateur.role != Role.ADMIN and demande.employe_id != utilisateur.pk:
         raise NonAutorise(
             f"Vous n'avez pas l'autorisation de modifier cette demande :  {demande.reference}"
@@ -38,6 +48,9 @@ def changer_statut(demande, nouveau_statut, utilisateur):
         raise MontantRequis(
             "Un montant est requis pour la transition vers Devis Envoyé"
         )
+    if nouveau_statut == Statut.EN_QUALIFICATION and demande.montant_estime is None:
+        demande.montant_estime = BAREME_MONTANT[demande.type_renovation]
+
     demande.statut = nouveau_statut
     demande.save()
     return demande

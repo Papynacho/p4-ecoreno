@@ -1,6 +1,8 @@
+from decimal import Decimal
+
 import pytest
 
-from demandes.models import Demande, Statut
+from demandes.models import Demande, Statut, TypeRenovation
 from demandes.services import (
     MontantRequis,
     NonAutorise,
@@ -129,3 +131,29 @@ def test_suppression_employe_fail(demande_for_test, employe_for_test):
     with pytest.raises(NonAutorise):
         supprimer_demande(demande_for_test, employe_for_test)
     assert Demande.objects.filter(pk=pk).exists()
+
+
+@pytest.mark.django_db
+def test_qualification_remplit_montant_du_bareme(demande_for_test, employe_for_test):
+    demande_for_test.montant_estime = None
+    demande_for_test.save()
+    changer_statut(demande_for_test, Statut.EN_QUALIFICATION, employe_for_test)
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.montant_estime == Decimal("500.00")
+
+
+@pytest.mark.django_db
+def test_qualification_conserve_montant_saisi(demande_for_test, employe_for_test):
+    changer_statut(demande_for_test, Statut.EN_QUALIFICATION, employe_for_test)
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.montant_estime == Decimal("100.00")
+
+
+@pytest.mark.django_db
+def test_qualification_autre_sans_montant(demande_for_test, employe_for_test):
+    demande_for_test.montant_estime = None
+    demande_for_test.type_renovation = TypeRenovation.AUTRE
+    demande_for_test.save()
+    changer_statut(demande_for_test, Statut.EN_QUALIFICATION, employe_for_test)
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.montant_estime is None
