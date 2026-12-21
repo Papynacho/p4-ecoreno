@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 
 from demandes.models import Demande, Statut, TypeRenovation
 from demandes.services import (
@@ -9,6 +10,7 @@ from demandes.services import (
     TransitionInterdite,
     changer_assignation,
     changer_statut,
+    creer_demande,
     supprimer_demande,
 )
 
@@ -157,3 +159,65 @@ def test_qualification_autre_sans_montant(demande_for_test, employe_for_test):
     changer_statut(demande_for_test, Statut.EN_QUALIFICATION, employe_for_test)
     demande_for_test.refresh_from_db()
     assert demande_for_test.montant_estime is None
+
+
+@pytest.mark.django_db
+def test_creation_controle_attributs(client_for_test, employe_for_test):
+    demande = creer_demande(
+        client=client_for_test,
+        description="Isolation des combles",
+        type_renovation=TypeRenovation.ISOLATION,
+        utilisateur=employe_for_test,
+    )
+    demande.refresh_from_db()
+    assert demande.statut == Statut.RECUE
+    assert demande.montant_estime is None
+    assert demande.employe == employe_for_test
+    assert demande.client == client_for_test
+    assert demande.description == "Isolation des combles"
+    assert demande.type_renovation == TypeRenovation.ISOLATION
+
+
+@pytest.mark.django_db
+def test_creation_incremente_reference(client_for_test, employe_for_test):
+    prefixe = timezone.now().strftime("%Y-%m")
+    premiere = creer_demande(
+        client=client_for_test,
+        description="Isolation des combles",
+        type_renovation=TypeRenovation.ISOLATION,
+        utilisateur=employe_for_test,
+    )
+    deuxieme = creer_demande(
+        client=client_for_test,
+        description="Isolation des combles",
+        type_renovation=TypeRenovation.ISOLATION,
+        utilisateur=employe_for_test,
+    )
+    assert premiere.reference == f"{prefixe}-0001"
+    assert deuxieme.reference == f"{prefixe}-0002"
+
+
+@pytest.mark.django_db
+def test_creation_reference_apres_suppression(client_for_test, employe_for_test):
+    prefixe = timezone.now().strftime("%Y-%m")
+    premiere = creer_demande(
+        client=client_for_test,
+        description="Isolation des combles",
+        type_renovation=TypeRenovation.ISOLATION,
+        utilisateur=employe_for_test,
+    )
+    creer_demande(
+        client=client_for_test,
+        description="Isolation des combles",
+        type_renovation=TypeRenovation.ISOLATION,
+        utilisateur=employe_for_test,
+    )
+    premiere.delete()
+    demande = creer_demande(
+        client=client_for_test,
+        description="Isolation des combles",
+        type_renovation=TypeRenovation.ISOLATION,
+        utilisateur=employe_for_test,
+    )
+
+    assert demande.reference == f"{prefixe}-0003"

@@ -1,7 +1,9 @@
 from decimal import Decimal
 
+from django.utils import timezone
+
 from accounts.models import Role
-from demandes.models import Statut, TypeRenovation
+from demandes.models import Demande, Statut, TypeRenovation
 
 TRANSITIONS = {
     Statut.RECUE: {Statut.EN_QUALIFICATION},
@@ -76,3 +78,28 @@ def supprimer_demande(demande, utilisateur):
             "Action interdite - Une demande en statut Terminé ou Refusé ne peut être supprimée"
         )
     demande.delete()
+
+
+def creer_demande(client, description, type_renovation, utilisateur):
+    # Determine reference number
+    prefixe = timezone.now().strftime("%Y-%m")
+    derniere = (
+        Demande.objects.filter(reference__startswith=f"{prefixe}-")
+        .order_by("-reference")
+        .first()
+    )
+    if derniere is None:
+        numero = 1
+    else:
+        numero = int(derniere.reference[-4:]) + 1
+    reference = f"{prefixe}-{numero:04d}"
+
+    # Create demand
+    demande = Demande.objects.create(
+        reference=reference,
+        description=description,
+        type_renovation=type_renovation,
+        client=client,
+        employe=utilisateur,
+    )
+    return demande
