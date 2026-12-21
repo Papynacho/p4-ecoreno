@@ -16,6 +16,13 @@ TRANSITIONS = {
 
 STATUTS_FINAUX = {statut for statut, suivants in TRANSITIONS.items() if not suivants}
 
+# Once PLANIFIEE, the quote is considered accepted: no more changes allowed
+STATUTS_NON_MODIFIABLES = {Statut.PLANIFIEE, Statut.TERMINEE, Statut.REFUSEE}
+
+# Only this fields can be modified.
+CHAMPS_MODIFIABLES = {"description", "type_renovation", "montant_estime"}
+
+# Base amount defined for each TypeRenovation, except AUTRE.
 BAREME_MONTANT = {
     TypeRenovation.ISOLATION: Decimal("500.00"),
     TypeRenovation.CHAUFFAGE: Decimal("500.00"),
@@ -26,7 +33,7 @@ BAREME_MONTANT = {
 
 
 class TransitionInterdite(Exception):
-    """Raised when a status change or a deletion is not allowed by the workflow."""
+    """Raised when a status change, a modification or a deletion is not allowed by the workflow."""
 
 
 class MontantRequis(Exception):
@@ -40,7 +47,7 @@ class NonAutorise(Exception):
 def changer_statut(demande, nouveau_statut: Statut, utilisateur):
     if utilisateur.role != Role.ADMIN and demande.employe_id != utilisateur.pk:
         raise NonAutorise(
-            f"Vous n'avez pas l'autorisation de modifier cette demande :  {demande.reference}"
+            "Vous n'avez pas l'autorisation de modifier cette demande :  {demande.reference}"
         )
     if nouveau_statut not in TRANSITIONS[demande.statut]:
         raise TransitionInterdite(
@@ -61,7 +68,7 @@ def changer_statut(demande, nouveau_statut: Statut, utilisateur):
 def changer_assignation(demande, nouvel_employe, utilisateur):
     if utilisateur.role != Role.ADMIN:
         raise NonAutorise(
-            f"Vous n'avez pas l'autorisation de réassigner cette demande :  {demande.reference}"
+            "Vous n'avez pas l'autorisation de réassigner cette demande :  {demande.reference}"
         )
     demande.employe = nouvel_employe
     demande.save()
@@ -94,7 +101,7 @@ def creer_demande(client, description, type_renovation, utilisateur):
         numero = int(derniere.reference[-4:]) + 1
     reference = f"{prefixe}-{numero:04d}"
 
-    # Create demand
+    # Create the demande
     demande = Demande.objects.create(
         reference=reference,
         description=description,
@@ -102,4 +109,32 @@ def creer_demande(client, description, type_renovation, utilisateur):
         client=client,
         employe=utilisateur,
     )
+    return demande
+
+
+def modifier_demande(demande, utilisateur, **champs):
+    if utilisateur.role != Role.ADMIN and demande.employe_id != utilisateur.pk:
+        raise NonAutorise(
+            "Vous n'avez pas l'autorisation de modifier cette demande :  {demande.reference}"
+        )
+    if demande.statut in STATUTS_NON_MODIFIABLES:
+        raise TransitionInterdite(
+            f"Une demande en statut {demande.statut} ne peut être modifiée"
+        )
+    interdits = champs.keys() - CHAMPS_MODIFIABLES
+    if interdits:
+        raise ValueError(f"Champs non modifiables : {sorted(interdits)}")
+    if (
+        demande.statut == Statut.DEVIS_ENVOYE
+        and "montant_estime" in champs
+        and champs["montant_estime"] is None
+    ):
+        raise MontantRequis(
+            "Le montant ne peut pas être supprimé d'une demande en statut Devis envoyé"
+        )
+    # Apply each requested field to the demande
+    for nom, valeur in champs.items():
+        setattr(demande, nom, valeur)
+
+    demande.save()
     return demande

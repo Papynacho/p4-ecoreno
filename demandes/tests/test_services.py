@@ -11,6 +11,7 @@ from demandes.services import (
     changer_assignation,
     changer_statut,
     creer_demande,
+    modifier_demande,
     supprimer_demande,
 )
 
@@ -219,5 +220,106 @@ def test_creation_reference_apres_suppression(client_for_test, employe_for_test)
         type_renovation=TypeRenovation.ISOLATION,
         utilisateur=employe_for_test,
     )
-
     assert demande.reference == f"{prefixe}-0003"
+
+
+@pytest.mark.django_db
+def test_modification_un_seul_champ_modifie_employe_assigne(
+    demande_for_test, employe_for_test
+):
+    modifier_demande(
+        demande_for_test,
+        utilisateur=employe_for_test,
+        montant_estime=Decimal("1000.00"),
+    )
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.montant_estime == Decimal("1000.00")
+    assert demande_for_test.description == "Isolation d'un grenier"
+    assert demande_for_test.type_renovation == TypeRenovation.ISOLATION
+
+
+@pytest.mark.django_db
+def test_modification_un_seul_champ_modifie_admin(demande_for_test, admin_for_test):
+    modifier_demande(
+        demande_for_test,
+        utilisateur=admin_for_test,
+        montant_estime=Decimal("1000.00"),
+    )
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.montant_estime == Decimal("1000.00")
+    assert demande_for_test.description == "Isolation d'un grenier"
+    assert demande_for_test.type_renovation == TypeRenovation.ISOLATION
+
+
+@pytest.mark.django_db
+def test_modification_un_seul_champ_modifie_autre_employe(
+    demande_for_test, autre_employe_for_test
+):
+    with pytest.raises(NonAutorise):
+        modifier_demande(
+            demande_for_test,
+            utilisateur=autre_employe_for_test,
+            montant_estime=Decimal("1000.00"),
+        )
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.montant_estime == Decimal("100.00")
+    assert demande_for_test.description == "Isolation d'un grenier"
+    assert demande_for_test.type_renovation == TypeRenovation.ISOLATION
+
+
+@pytest.mark.parametrize("statut", [Statut.PLANIFIEE, Statut.TERMINEE, Statut.REFUSEE])
+@pytest.mark.django_db
+def test_modification_statut_non_modifiable(demande_for_test, employe_for_test, statut):
+    demande_for_test.statut = statut
+    demande_for_test.save()
+    with pytest.raises(TransitionInterdite):
+        modifier_demande(
+            demande_for_test,
+            utilisateur=employe_for_test,
+            montant_estime=Decimal("1000.00"),
+        )
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.statut == statut
+    assert demande_for_test.montant_estime == Decimal("100.00")
+
+
+@pytest.mark.django_db
+def test_modification_statut_devis_envoye_success(demande_for_test, employe_for_test):
+    demande_for_test.statut = Statut.DEVIS_ENVOYE
+    demande_for_test.save()
+    modifier_demande(
+        demande_for_test,
+        utilisateur=employe_for_test,
+        montant_estime=Decimal("600.00"),
+    )
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.statut == Statut.DEVIS_ENVOYE
+    assert demande_for_test.montant_estime == Decimal("600.00")
+
+
+@pytest.mark.django_db
+def test_modification_champ_non_modifiable_fail(demande_for_test, employe_for_test):
+    with pytest.raises(ValueError):
+        modifier_demande(
+            demande_for_test,
+            utilisateur=employe_for_test,
+            reference="2026-12-256977",
+        )
+        demande_for_test.refresh_from_db()
+        assert demande_for_test.reference == "2026-12-0001"
+
+
+@pytest.mark.django_db
+def test_modification_effacement_en_devis_envoye_fail(
+    demande_for_test, employe_for_test
+):
+    demande_for_test.statut = Statut.DEVIS_ENVOYE
+    demande_for_test.save()
+    with pytest.raises(MontantRequis):
+        modifier_demande(
+            demande_for_test,
+            utilisateur=employe_for_test,
+            montant_estime=None,
+        )
+        demande_for_test.refresh_from_db()
+        assert demande_for_test.montant_estime == Decimal("100.00")
