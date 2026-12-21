@@ -19,7 +19,7 @@ STATUTS_FINAUX = {statut for statut, suivants in TRANSITIONS.items() if not suiv
 # Once PLANIFIEE, the quote is considered accepted: no more changes allowed
 STATUTS_NON_MODIFIABLES = {Statut.PLANIFIEE, Statut.TERMINEE, Statut.REFUSEE}
 
-# Only this fields can be modified.
+# Only these fields can be modified.
 CHAMPS_MODIFIABLES = {"description", "type_renovation", "montant_estime"}
 
 # Base amount defined for each TypeRenovation, except AUTRE.
