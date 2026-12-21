@@ -37,7 +37,7 @@ class TransitionInterdite(Exception):
 
 
 class MontantRequis(Exception):
-    """Raised when a transition from EN_QUALIFICATION to DEVIS_ENVOYE has no amount in montant_estime."""
+    """Raised when a quote would be sent or kept without an estimated amount."""
 
 
 class NonAutorise(Exception):
