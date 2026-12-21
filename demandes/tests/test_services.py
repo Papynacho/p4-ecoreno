@@ -323,3 +323,20 @@ def test_modification_effacement_en_devis_envoye_fail(
         )
         demande_for_test.refresh_from_db()
         assert demande_for_test.montant_estime == Decimal("100.00")
+
+
+@pytest.mark.django_db
+def test_modification_description_seule_en_devis_envoye_success(
+    demande_for_test, employe_for_test
+):
+    demande_for_test.statut = Statut.DEVIS_ENVOYE
+    demande_for_test.save()
+    modifier_demande(
+        demande_for_test,
+        utilisateur=employe_for_test,
+        description="Isolation des combles",
+    )
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.description == "Isolation des combles"
+    assert demande_for_test.montant_estime == Decimal("100.00")
+    assert demande_for_test.statut == Statut.DEVIS_ENVOYE
