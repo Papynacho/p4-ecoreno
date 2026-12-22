@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import pytest
+from rest_framework.test import APIClient
 
 from accounts.models import User
 from demandes.models import Client, Demande, TypeRenovation
@@ -46,3 +47,8 @@ def demande_for_test(employe_for_test, client_for_test):
         employe=employe_for_test,
         montant_estime=Decimal("100.00"),
     )
+
+
+@pytest.fixture
+def api_client_for_test():
+    return APIClient()
