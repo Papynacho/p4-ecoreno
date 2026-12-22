@@ -1,0 +1,34 @@
+from rest_framework import serializers
+
+from demandes.models import Demande
+
+
+class IdNomSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    nom = serializers.CharField()
+
+
+class DemandeSerializer(serializers.ModelSerializer):
+    type = serializers.CharField(source="type_renovation")
+    montantEstime = serializers.DecimalField(
+        source="montant_estime", max_digits=10, decimal_places=2
+    )
+    dateCreation = serializers.DateTimeField(source="date_creation")
+    dateMaj = serializers.DateTimeField(source="date_maj")
+    client = IdNomSerializer()
+    employe = IdNomSerializer()
+
+    class Meta:
+        model = Demande
+        fields = [
+            "id",
+            "reference",
+            "description",
+            "type",
+            "statut",
+            "montantEstime",
+            "dateCreation",
+            "dateMaj",
+            "client",
+            "employe",
+        ]
