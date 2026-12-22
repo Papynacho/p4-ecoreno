@@ -4,7 +4,7 @@ from django.db import models
 
 class Client(models.Model):
     nom = models.CharField(max_length=100)
-    email = models.EmailField(max_length=100)
+    email = models.EmailField()
     telephone = models.CharField(max_length=20, blank=True)
     adresse_logement = models.CharField(max_length=100)
 
@@ -30,8 +30,8 @@ class Statut(models.TextChoices):
 
 
 class Demande(models.Model):
-    reference = models.CharField(max_length=100, unique=True)
-    description = models.TextField(max_length=200)
+    reference = models.CharField(max_length=12, unique=True)
+    description = models.TextField(max_length=500)
     type_renovation = models.CharField(max_length=11, choices=TypeRenovation.choices)
     statut = models.CharField(
         max_length=20, choices=Statut.choices, default=Statut.RECUE
