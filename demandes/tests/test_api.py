@@ -1,6 +1,6 @@
 import pytest
 
-from demandes.models import TypeRenovation
+from demandes.models import Statut, TypeRenovation
 from demandes.services import creer_demande
 
 
@@ -67,3 +67,27 @@ def test_n_plus_1(
         response = authenticated_api_client_for_test.get("/api/demandes")
     assert response.status_code == 200
     assert len(response.json()) == 2
+
+
+@pytest.mark.django_db
+def test_list_filters_by_statut(
+    authenticated_api_client_for_test,
+    client_for_test,
+    employe_for_test,
+):
+    first = creer_demande(
+        client_for_test, "First", TypeRenovation.ISOLATION, employe_for_test
+    )
+    first.statut = Statut.EN_QUALIFICATION
+    first.save()
+    creer_demande(
+        client_for_test, "Second", TypeRenovation.VENTILATION, employe_for_test
+    )
+
+    response = authenticated_api_client_for_test.get(
+        "/api/demandes?statut=EN_QUALIFICATION"
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 1
+    assert content[0]["description"] == "First"
