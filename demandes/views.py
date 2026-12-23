@@ -15,4 +15,7 @@ class DemandeViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         statut = filters.validated_data.get("statut")
         if statut:
             queryset = queryset.filter(statut=statut)
+        type_renovation = filters.validated_data.get("type")
+        if type_renovation:
+            queryset = queryset.filter(type_renovation=type_renovation)
         return queryset

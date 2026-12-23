@@ -91,3 +91,20 @@ def test_list_filters_by_statut(
     content = response.json()
     assert len(content) == 1
     assert content[0]["description"] == "First"
+
+
+@pytest.mark.django_db
+def test_list_filters_by_type(
+    authenticated_api_client_for_test,
+    client_for_test,
+    employe_for_test,
+):
+    creer_demande(client_for_test, "First", TypeRenovation.ISOLATION, employe_for_test)
+    creer_demande(
+        client_for_test, "Second", TypeRenovation.VENTILATION, employe_for_test
+    )
+    response = authenticated_api_client_for_test.get("/api/demandes?type=ISOLATION")
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 1
+    assert content[0]["type"] == "ISOLATION"
