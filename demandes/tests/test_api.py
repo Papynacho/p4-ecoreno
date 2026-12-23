@@ -1,5 +1,8 @@
 import pytest
 
+from demandes.models import TypeRenovation
+from demandes.services import creer_demande
+
 
 @pytest.mark.django_db
 def test_list_without_authentication_returns_401(api_client_for_test):
@@ -47,3 +50,20 @@ def test_list_returns_demande_json_content(
     assert item["employe"] == {"id": employe_for_test.pk, "nom": "Pierre"}
     assert item["dateCreation"] is not None
     assert item["dateMaj"] is not None
+
+
+@pytest.mark.django_db
+def test_n_plus_1(
+    authenticated_api_client_for_test,
+    client_for_test,
+    employe_for_test,
+    django_assert_num_queries,
+):
+    creer_demande(client_for_test, "First", TypeRenovation.ISOLATION, employe_for_test)
+    creer_demande(
+        client_for_test, "Second", TypeRenovation.VENTILATION, employe_for_test
+    )
+    with django_assert_num_queries(2):
+        response = authenticated_api_client_for_test.get("/api/demandes")
+    assert response.status_code == 200
+    assert len(response.json()) == 2
