@@ -171,3 +171,11 @@ def test_get_id_success(authenticated_api_client_for_test, demande_for_test):
     assert content["reference"] == "2026-12-0001"
     assert content["description"] == "Isolation d'un grenier"
     assert content["client"]["nom"] == "Kicasstou"
+
+
+@pytest.mark.django_db
+def test_get_unknown_id_returns_404(
+    authenticated_api_client_for_test, demande_for_test
+):
+    response = authenticated_api_client_for_test.get("/api/demandes/99999")
+    assert response.status_code == 404
