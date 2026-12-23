@@ -179,3 +179,23 @@ def test_get_unknown_id_returns_404(
 ):
     response = authenticated_api_client_for_test.get("/api/demandes/99999")
     assert response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_post_demande_success(authenticated_api_client_for_test, client_for_test):
+    response = authenticated_api_client_for_test.post(
+        "/api/demandes",
+        {
+            "clientId": client_for_test.pk,
+            "description": "Isolation de la toiture",
+            "type": "ISOLATION",
+        },
+        format="json",
+    )
+    assert response.status_code == 201
+    content = response.json()
+    assert content["description"] == "Isolation de la toiture"
+    assert content["client"]["nom"] == "Kicasstou"
+    assert content["type"] == "ISOLATION"
+    assert content["statut"] == "RECUE"
+    assert content["employe"]["nom"] == "Pierre"

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from demandes.models import Demande, Statut, TypeRenovation
+from demandes.models import Client, Demande, Statut, TypeRenovation
 
 
 class IdNomSerializer(serializers.Serializer):
@@ -37,3 +37,13 @@ class DemandeSerializer(serializers.ModelSerializer):
 class DemandeFilterSerializer(serializers.Serializer):
     statut = serializers.ChoiceField(choices=Statut.choices, required=False)
     type = serializers.ChoiceField(choices=TypeRenovation.choices, required=False)
+
+
+class DemandeCreateSerializer(serializers.Serializer):
+    clientId = serializers.PrimaryKeyRelatedField(
+        queryset=Client.objects.all(), source="client"
+    )
+    description = serializers.CharField(max_length=500)
+    type = serializers.ChoiceField(
+        choices=TypeRenovation.choices, source="type_renovation"
+    )

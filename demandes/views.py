@@ -1,7 +1,13 @@
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, status, viewsets
+from rest_framework.response import Response
 
 from demandes.models import Demande
-from demandes.serializers import DemandeFilterSerializer, DemandeSerializer
+from demandes.serializers import (
+    DemandeCreateSerializer,
+    DemandeFilterSerializer,
+    DemandeSerializer,
+)
+from demandes.services import creer_demande
 
 
 class DemandeViewSet(
@@ -21,3 +27,9 @@ class DemandeViewSet(
         if type_renovation:
             queryset = queryset.filter(type_renovation=type_renovation)
         return queryset
+
+    def create(self, request):
+        serializer = DemandeCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        demande = creer_demande(utilisateur=request.user, **serializer.validated_data)
+        return Response(DemandeSerializer(demande).data, status=status.HTTP_201_CREATED)
