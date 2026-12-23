@@ -108,3 +108,32 @@ def test_list_filters_by_type(
     content = response.json()
     assert len(content) == 1
     assert content[0]["type"] == "ISOLATION"
+
+
+@pytest.mark.django_db
+def test_list_filters_by_statut_and_type(
+    authenticated_api_client_for_test,
+    client_for_test,
+    employe_for_test,
+):
+    first = creer_demande(
+        client_for_test, "First", TypeRenovation.ISOLATION, employe_for_test
+    )
+    first.statut = Statut.EN_QUALIFICATION
+    first.save()
+    second = creer_demande(
+        client_for_test, "Second", TypeRenovation.VENTILATION, employe_for_test
+    )
+    second.statut = Statut.EN_QUALIFICATION
+    second.save()
+    creer_demande(
+        client_for_test, "Third", TypeRenovation.VENTILATION, employe_for_test
+    )
+    response = authenticated_api_client_for_test.get(
+        "/api/demandes?statut=EN_QUALIFICATION&type=VENTILATION"
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 1
+    assert content[0]["type"] == "VENTILATION"
+    assert content[0]["description"] == "Second"
