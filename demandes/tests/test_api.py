@@ -158,3 +158,16 @@ def test_list_with_valid_statut_without_match_returns_empty_list(
     response = authenticated_api_client_for_test.get("/api/demandes?statut=TERMINEE")
     assert response.status_code == 200
     assert response.json() == []
+
+
+@pytest.mark.django_db
+def test_get_id_success(authenticated_api_client_for_test, demande_for_test):
+    response = authenticated_api_client_for_test.get(
+        f"/api/demandes/{demande_for_test.pk}"
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert content["id"] == demande_for_test.pk
+    assert content["reference"] == "2026-12-0001"
+    assert content["description"] == "Isolation d'un grenier"
+    assert content["client"]["nom"] == "Kicasstou"

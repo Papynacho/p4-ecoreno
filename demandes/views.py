@@ -4,7 +4,9 @@ from demandes.models import Demande
 from demandes.serializers import DemandeFilterSerializer, DemandeSerializer
 
 
-class DemandeViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+class DemandeViewSet(
+    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
     queryset = Demande.objects.select_related("client", "employe")
     serializer_class = DemandeSerializer
 
