@@ -137,3 +137,24 @@ def test_list_filters_by_statut_and_type(
     assert len(content) == 1
     assert content[0]["type"] == "VENTILATION"
     assert content[0]["description"] == "Second"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("query", ["statut=INCONNU", "type=INCONNU"])
+def test_list_with_unknown_filter_value_returns_400(
+    authenticated_api_client_for_test, query
+):
+    response = authenticated_api_client_for_test.get(f"/api/demandes?{query}")
+    assert response.status_code == 400
+
+
+@pytest.mark.django_db
+def test_list_with_valid_statut_without_match_returns_empty_list(
+    authenticated_api_client_for_test,
+    client_for_test,
+    employe_for_test,
+):
+    creer_demande(client_for_test, "First", TypeRenovation.ISOLATION, employe_for_test)
+    response = authenticated_api_client_for_test.get("/api/demandes?statut=TERMINEE")
+    assert response.status_code == 200
+    assert response.json() == []
