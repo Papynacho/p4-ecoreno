@@ -199,6 +199,7 @@ def test_post_demande_success(authenticated_api_client_for_test, client_for_test
     assert content["type"] == "ISOLATION"
     assert content["statut"] == "RECUE"
     assert content["employe"]["nom"] == "Pierre"
+    assert response["Location"] == f"/api/demandes/{content['id']}"
 
 
 @pytest.mark.django_db

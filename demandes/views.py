@@ -1,3 +1,4 @@
+from django.urls import reverse
 from rest_framework import mixins, status, viewsets
 from rest_framework.response import Response
 
@@ -32,4 +33,9 @@ class DemandeViewSet(
         serializer = DemandeCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         demande = creer_demande(utilisateur=request.user, **serializer.validated_data)
-        return Response(DemandeSerializer(demande).data, status=status.HTTP_201_CREATED)
+        location = reverse("demande-detail", args=[demande.pk])
+        return Response(
+            DemandeSerializer(demande).data,
+            status=status.HTTP_201_CREATED,
+            headers={"Location": location},
+        )
