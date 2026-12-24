@@ -7,8 +7,9 @@ from demandes.serializers import (
     DemandeCreateSerializer,
     DemandeFilterSerializer,
     DemandeSerializer,
+    DemandeUpdateSerializer,
 )
-from demandes.services import creer_demande
+from demandes.services import creer_demande, modifier_demande
 
 
 class DemandeViewSet(
@@ -39,3 +40,10 @@ class DemandeViewSet(
             status=status.HTTP_201_CREATED,
             headers={"Location": location},
         )
+
+    def update(self, request, pk=None):
+        demande = self.get_object()
+        serializer = DemandeUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        modifier_demande(demande, request.user, **serializer.validated_data)
+        return Response(DemandeSerializer(demande).data)

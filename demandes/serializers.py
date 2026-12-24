@@ -47,3 +47,7 @@ class DemandeCreateSerializer(serializers.Serializer):
     type = serializers.ChoiceField(
         choices=TypeRenovation.choices, source="type_renovation"
     )
+
+
+class DemandeUpdateSerializer(serializers.Serializer):
+    description = serializers.CharField(max_length=500, required=False)
