@@ -65,3 +65,15 @@ def authenticated_api_client_for_test(token_for_test):
     api_client = APIClient()
     api_client.credentials(HTTP_AUTHORIZATION=f"Token {token_for_test.key}")
     return api_client
+
+
+@pytest.fixture
+def admin_token_for_test(admin_for_test):
+    return Token.objects.create(user=admin_for_test)
+
+
+@pytest.fixture
+def authenticated_admin_api_client_for_test(admin_token_for_test):
+    api_client = APIClient()
+    api_client.credentials(HTTP_AUTHORIZATION=f"Token {admin_token_for_test.key}")
+    return api_client
