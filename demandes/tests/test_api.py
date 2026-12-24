@@ -262,3 +262,19 @@ def test_post_demande_assigns_authenticated_user_success(
     assert response.status_code == 201
     content = response.json()
     assert content["employe"]["nom"] == "Admin"
+
+
+@pytest.mark.django_db
+def test_post_without_authentification_returns_401(
+    api_client_for_test,
+    client_for_test,
+    employe_for_test,
+):
+    body = {
+        "clientId": client_for_test.pk,
+        "description": "Isolation de la toiture",
+        "type": "ISOLATION",
+    }
+    response = api_client_for_test.post("/api/demandes", body, format="json")
+    assert response.status_code == 401
+    assert Demande.objects.count() == 0
