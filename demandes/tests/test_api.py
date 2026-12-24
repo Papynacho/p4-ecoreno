@@ -265,7 +265,7 @@ def test_post_demande_assigns_authenticated_user_success(
 
 
 @pytest.mark.django_db
-def test_post_without_authentification_returns_401(
+def test_post_without_authentication_returns_401(
     api_client_for_test,
     client_for_test,
     employe_for_test,
