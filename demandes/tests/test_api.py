@@ -1,6 +1,6 @@
 import pytest
 
-from demandes.models import Statut, TypeRenovation
+from demandes.models import Demande, Statut, TypeRenovation
 from demandes.services import creer_demande
 
 
@@ -199,3 +199,46 @@ def test_post_demande_success(authenticated_api_client_for_test, client_for_test
     assert content["type"] == "ISOLATION"
     assert content["statut"] == "RECUE"
     assert content["employe"]["nom"] == "Pierre"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("clientId", 999999),
+        ("description", ""),
+        ("type", "INCONNU"),
+    ],
+)
+def test_post_demande_with_invalid_field_returns_400(
+    authenticated_api_client_for_test, client_for_test, field, value
+):
+    body = {
+        "clientId": client_for_test.pk,
+        "description": "Isolation de la toiture",
+        "type": "ISOLATION",
+    }
+    body[field] = value
+    response = authenticated_api_client_for_test.post(
+        "/api/demandes", body, format="json"
+    )
+    assert response.status_code == 400
+    assert Demande.objects.count() == 0
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("field", ["clientId", "description", "type"])
+def test_post_demande_with_missing_field_returns_400(
+    authenticated_api_client_for_test, client_for_test, field
+):
+    body = {
+        "clientId": client_for_test.pk,
+        "description": "Isolation de la toiture",
+        "type": "ISOLATION",
+    }
+    del body[field]
+    response = authenticated_api_client_for_test.post(
+        "/api/demandes", body, format="json"
+    )
+    assert response.status_code == 400
+    assert Demande.objects.count() == 0
