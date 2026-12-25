@@ -52,3 +52,10 @@ class DemandeCreateSerializer(serializers.Serializer):
 class DemandeUpdateSerializer(serializers.Serializer):
     description = serializers.CharField(max_length=500, required=False)
     statut = serializers.ChoiceField(choices=Statut.choices, required=False)
+    montantEstime = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        required=False,
+        allow_null=True,
+        source="montant_estime",
+    )

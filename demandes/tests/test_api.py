@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 import pytest
 
 from demandes.models import Demande, Statut, TypeRenovation
@@ -316,3 +318,20 @@ def test_put_demande_status_success(
     assert content["statut"] == "EN_QUALIFICATION"
     assert demande_for_test.statut == "EN_QUALIFICATION"
     assert demande_for_test.employe.nom == "Pierre"
+
+
+@pytest.mark.django_db
+def test_put_demande_amount_success(
+    authenticated_api_client_for_test, demande_for_test
+):
+    body = {
+        "montantEstime": "250.00",
+    }
+    response = authenticated_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}", body, format="json"
+    )
+    demande_for_test.refresh_from_db()
+    assert response.status_code == 200
+    content = response.json()
+    assert content["montantEstime"] == "250.00"
+    assert demande_for_test.montant_estime == Decimal("250.00")
