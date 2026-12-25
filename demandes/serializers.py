@@ -64,3 +64,8 @@ class DemandeUpdateSerializer(serializers.Serializer):
         required=False,
         source="type_renovation",
     )
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("At least one field must be provided.")
+        return attrs

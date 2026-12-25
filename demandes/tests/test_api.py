@@ -375,3 +375,19 @@ def test_put_demande_amount_and_status_success(
     assert content["statut"] == "DEVIS_ENVOYE"
     assert content["montantEstime"] == "500.00"
     assert demande_for_test.montant_estime == Decimal("500.00")
+
+
+@pytest.mark.django_db
+def test_put_demande_with_empty_body_returns_400(
+    authenticated_api_client_for_test, demande_for_test
+):
+    body = {}
+    response = authenticated_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}", body, format="json"
+    )
+    demande_for_test.refresh_from_db()
+    assert response.status_code == 400
+    content = response.json()
+    assert demande_for_test.statut == "RECUE"
+    assert demande_for_test.montant_estime == Decimal("100.00")
+    assert demande_for_test.description == "Isolation d'un grenier"
