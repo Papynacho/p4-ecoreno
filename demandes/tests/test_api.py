@@ -387,7 +387,6 @@ def test_put_demande_with_empty_body_returns_400(
     )
     demande_for_test.refresh_from_db()
     assert response.status_code == 400
-    content = response.json()
     assert demande_for_test.statut == "RECUE"
     assert demande_for_test.montant_estime == Decimal("100.00")
     assert demande_for_test.description == "Isolation d'un grenier"
