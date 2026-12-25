@@ -297,3 +297,22 @@ def test_put_demande_description_success(
     assert content["reference"] == "2026-12-0001"
     assert content["statut"] == "RECUE"
     assert demande_for_test.description == "Modification de la terrasse"
+
+
+@pytest.mark.django_db
+def test_put_demande_status_success(
+    authenticated_api_client_for_test, demande_for_test
+):
+    body = {
+        "statut": "EN_QUALIFICATION",
+    }
+    response = authenticated_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}", body, format="json"
+    )
+    demande_for_test.refresh_from_db()
+    assert response.status_code == 200
+    content = response.json()
+    assert content["reference"] == "2026-12-0001"
+    assert content["statut"] == "EN_QUALIFICATION"
+    assert demande_for_test.statut == "EN_QUALIFICATION"
+    assert demande_for_test.employe.nom == "Pierre"

@@ -51,3 +51,4 @@ class DemandeCreateSerializer(serializers.Serializer):
 
 class DemandeUpdateSerializer(serializers.Serializer):
     description = serializers.CharField(max_length=500, required=False)
+    statut = serializers.ChoiceField(choices=Statut.choices, required=False)

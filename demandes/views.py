@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.urls import reverse
 from rest_framework import mixins, status, viewsets
 from rest_framework.response import Response
@@ -9,7 +10,7 @@ from demandes.serializers import (
     DemandeSerializer,
     DemandeUpdateSerializer,
 )
-from demandes.services import creer_demande, modifier_demande
+from demandes.services import changer_statut, creer_demande, modifier_demande
 
 
 class DemandeViewSet(
@@ -45,5 +46,11 @@ class DemandeViewSet(
         demande = self.get_object()
         serializer = DemandeUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        modifier_demande(demande, request.user, **serializer.validated_data)
+        champs = dict(serializer.validated_data)
+        nouveau_statut = champs.pop("statut", None)
+        with transaction.atomic():
+            if champs:
+                modifier_demande(demande, request.user, **champs)
+            if nouveau_statut:
+                changer_statut(demande, nouveau_statut, request.user)
         return Response(DemandeSerializer(demande).data)
