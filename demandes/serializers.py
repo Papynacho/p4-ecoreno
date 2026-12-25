@@ -59,3 +59,8 @@ class DemandeUpdateSerializer(serializers.Serializer):
         allow_null=True,
         source="montant_estime",
     )
+    type = serializers.ChoiceField(
+        choices=TypeRenovation.choices,
+        required=False,
+        source="type_renovation",
+    )
