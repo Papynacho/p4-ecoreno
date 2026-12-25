@@ -148,6 +148,7 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.TokenAuthentication"
     ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "EXCEPTION_HANDLER": "demandes.api_errors.custom_exception_handler",
 }
 
 SPECTACULAR_SETTINGS = {

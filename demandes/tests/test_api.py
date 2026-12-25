@@ -390,3 +390,19 @@ def test_put_demande_with_empty_body_returns_400(
     assert demande_for_test.statut == "RECUE"
     assert demande_for_test.montant_estime == Decimal("100.00")
     assert demande_for_test.description == "Isolation d'un grenier"
+
+
+@pytest.mark.django_db
+def test_put_demande_forbidden_transition_returns_409(
+    authenticated_api_client_for_test, demande_for_test
+):
+    body = {"statut": "TERMINEE"}
+    response = authenticated_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}", body, format="json"
+    )
+    demande_for_test.refresh_from_db()
+    assert response.status_code == 409
+    content = response.json()
+    assert demande_for_test.statut == "RECUE"
+    assert content["code"] == "TRANSITION_INTERDITE"
+    assert content["message"]
