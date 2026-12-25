@@ -353,3 +353,25 @@ def test_put_demande_type_success(
     content = response.json()
     assert content["type"] == "CHAUFFAGE"
     assert demande_for_test.type_renovation == "CHAUFFAGE"
+
+
+@pytest.mark.django_db
+def test_put_demande_amount_and_status_success(
+    authenticated_api_client_for_test, demande_for_test
+):
+    demande_for_test.statut = Statut.EN_QUALIFICATION
+    demande_for_test.montant_estime = None
+    demande_for_test.save()
+    body = {
+        "statut": "DEVIS_ENVOYE",
+        "montantEstime": "500.00",
+    }
+    response = authenticated_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}", body, format="json"
+    )
+    demande_for_test.refresh_from_db()
+    assert response.status_code == 200
+    content = response.json()
+    assert content["statut"] == "DEVIS_ENVOYE"
+    assert content["montantEstime"] == "500.00"
+    assert demande_for_test.montant_estime == Decimal("500.00")
