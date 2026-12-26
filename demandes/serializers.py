@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from accounts.models import User
 from demandes.models import Client, Demande, Statut, TypeRenovation
 
 
@@ -74,3 +75,9 @@ class DemandeUpdateSerializer(serializers.Serializer):
         if not attrs:
             raise serializers.ValidationError("At least one field must be provided.")
         return attrs
+
+
+class AssignationSerializer(serializers.Serializer):
+    employeId = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), source="employe"
+    )

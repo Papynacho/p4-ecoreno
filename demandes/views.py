@@ -1,16 +1,23 @@
 from django.db import transaction
 from django.urls import reverse
 from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from demandes.models import Demande
 from demandes.serializers import (
+    AssignationSerializer,
     DemandeCreateSerializer,
     DemandeFilterSerializer,
     DemandeSerializer,
     DemandeUpdateSerializer,
 )
-from demandes.services import changer_statut, creer_demande, modifier_demande
+from demandes.services import (
+    changer_assignation,
+    changer_statut,
+    creer_demande,
+    modifier_demande,
+)
 
 
 class DemandeViewSet(
@@ -53,4 +60,12 @@ class DemandeViewSet(
                 modifier_demande(demande, request.user, **champs)
             if nouveau_statut:
                 changer_statut(demande, nouveau_statut, request.user)
+        return Response(DemandeSerializer(demande).data)
+
+    @action(detail=True, methods=["put"], url_path="assignation")
+    def assignation(self, request, pk=None):
+        demande = self.get_object()
+        serializer = AssignationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        changer_assignation(demande, serializer.validated_data["employe"], request.user)
         return Response(DemandeSerializer(demande).data)

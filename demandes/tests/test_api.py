@@ -475,3 +475,21 @@ def test_put_demande_with_unknown_field_returns_400(
     demande_for_test.refresh_from_db()
     assert demande_for_test.montant_estime == Decimal("100.00")
     assert demande_for_test.description == "Isolation d'un grenier"
+
+
+@pytest.mark.django_db
+def test_put_assignation_success(
+    authenticated_admin_api_client_for_test, demande_for_test, autre_employe_for_test
+):
+    body = {
+        "employeId": autre_employe_for_test.pk,
+    }
+    response = authenticated_admin_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}/assignation", body, format="json"
+    )
+    assert response.status_code == 200
+    demande_for_test.refresh_from_db()
+    content = response.json()
+    assert content["employe"]["id"] == autre_employe_for_test.pk
+    assert content["employe"]["nom"] == "Jacqueline"
+    assert demande_for_test.employe == autre_employe_for_test
