@@ -406,3 +406,19 @@ def test_put_demande_forbidden_transition_returns_409(
     assert demande_for_test.statut == "RECUE"
     assert content["code"] == "TRANSITION_INTERDITE"
     assert content["message"]
+
+
+@pytest.mark.django_db
+def test_put_demande_forbidden_non_authorized_user_returns_403(
+    demande_for_test, authenticated_autre_employe_api_client_for_test
+):
+    body = {"statut": "EN_QUALIFICATION"}
+    response = authenticated_autre_employe_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}", body, format="json"
+    )
+    demande_for_test.refresh_from_db()
+    assert response.status_code == 403
+    content = response.json()
+    assert demande_for_test.statut == "RECUE"
+    assert content["code"] == "NON_AUTORISE"
+    assert content["message"]
