@@ -66,6 +66,11 @@ class DemandeUpdateSerializer(serializers.Serializer):
     )
 
     def validate(self, attrs):
+        unknown = set(self.initial_data) - set(self.fields)
+        if unknown:
+            raise serializers.ValidationError(
+                f"Unknown fields: {', '.join(sorted(unknown))}"
+            )
         if not attrs:
             raise serializers.ValidationError("At least one field must be provided.")
         return attrs
