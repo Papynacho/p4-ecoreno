@@ -444,3 +444,16 @@ def test_put_demande_failed_status_change_rolls_back_modification_returns_400(
     assert content["message"]
     assert demande_for_test.statut == "EN_QUALIFICATION"
     assert demande_for_test.montant_estime == Decimal("100.00")
+
+
+@pytest.mark.django_db
+def test_put_without_authentication_returns_401(api_client_for_test, demande_for_test):
+    body = {
+        "description": "Nouvelle description",
+    }
+    response = api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}", body, format="json"
+    )
+    assert response.status_code == 401
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.description == "Isolation d'un grenier"
