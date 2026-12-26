@@ -8,7 +8,6 @@ DOMAIN_ERRORS = {
     NonAutorise: (status.HTTP_403_FORBIDDEN, "NON_AUTORISE"),
     TransitionInterdite: (status.HTTP_409_CONFLICT, "TRANSITION_INTERDITE"),
     MontantRequis: (status.HTTP_400_BAD_REQUEST, "MONTANT_REQUIS"),
-    ValueError: (status.HTTP_400_BAD_REQUEST, "VALEUR_INVALIDE"),
 }
 
 
