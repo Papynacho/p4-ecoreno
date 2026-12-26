@@ -422,3 +422,25 @@ def test_put_demande_forbidden_non_authorized_user_returns_403(
     assert demande_for_test.statut == "RECUE"
     assert content["code"] == "NON_AUTORISE"
     assert content["message"]
+
+
+@pytest.mark.django_db
+def test_put_demande_failed_status_change_rolls_back_modification_returns_400(
+    authenticated_api_client_for_test, demande_for_test
+):
+    demande_for_test.statut = Statut.EN_QUALIFICATION
+    demande_for_test.save()
+    body = {
+        "statut": "DEVIS_ENVOYE",
+        "montantEstime": None,
+    }
+    response = authenticated_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}", body, format="json"
+    )
+    demande_for_test.refresh_from_db()
+    content = response.json()
+    assert response.status_code == 400
+    assert content["code"] == "MONTANT_REQUIS"
+    assert content["message"]
+    assert demande_for_test.statut == "EN_QUALIFICATION"
+    assert demande_for_test.montant_estime == Decimal("100.00")
