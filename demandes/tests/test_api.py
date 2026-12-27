@@ -493,3 +493,23 @@ def test_put_assignation_success(
     assert content["employe"]["id"] == autre_employe_for_test.pk
     assert content["employe"]["nom"] == "Jacqueline"
     assert demande_for_test.employe == autre_employe_for_test
+
+
+@pytest.mark.django_db
+def test_put_assignation_by_employee_returns_403(
+    authenticated_api_client_for_test,
+    demande_for_test,
+    autre_employe_for_test,
+):
+    body = {
+        "employeId": autre_employe_for_test.pk,
+    }
+    response = authenticated_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}/assignation", body, format="json"
+    )
+    assert response.status_code == 403
+    content = response.json()
+    assert content["code"] == "NON_AUTORISE"
+    assert content["message"]
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.employe.nom == "Pierre"
