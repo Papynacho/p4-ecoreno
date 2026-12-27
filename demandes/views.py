@@ -17,6 +17,7 @@ from demandes.services import (
     changer_statut,
     creer_demande,
     modifier_demande,
+    supprimer_demande,
 )
 
 
@@ -69,3 +70,10 @@ class DemandeViewSet(
         serializer.is_valid(raise_exception=True)
         changer_assignation(demande, serializer.validated_data["employe"], request.user)
         return Response(DemandeSerializer(demande).data)
+
+    def destroy(self, request, pk=None):
+        demande = self.get_object()
+        supprimer_demande(demande, request.user)
+        return Response(
+            {"code": "DEMANDE_SUPPRIMEE", "message": "La demande a été supprimée."}
+        )

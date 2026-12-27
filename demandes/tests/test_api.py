@@ -550,3 +550,17 @@ def test_put_assignation_unknown_employe_returns_400(
     demande_for_test.refresh_from_db()
     assert demande_for_test.employe.nom == "Pierre"
     assert "does not exist" in str(content)
+
+
+@pytest.mark.django_db
+def test_supprimer_demande_admin_success(
+    authenticated_admin_api_client_for_test,
+    demande_for_test,
+):
+    pk = demande_for_test.pk
+    response = authenticated_admin_api_client_for_test.delete(f"/api/demandes/{pk}")
+    assert response.status_code == 200
+    content = response.json()
+    assert content["code"] == "DEMANDE_SUPPRIMEE"
+    assert content["message"]
+    assert not Demande.objects.filter(pk=pk).exists()
