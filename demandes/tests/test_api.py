@@ -568,8 +568,8 @@ def test_supprimer_demande_admin_success(
 
 @pytest.mark.django_db
 def test_supprimer_demande_employe_returns_403(
-        authenticated_api_client_for_test,
-        demande_for_test,
+    authenticated_api_client_for_test,
+    demande_for_test,
 ):
     pk = demande_for_test.pk
     response = authenticated_api_client_for_test.delete(f"/api/demandes/{pk}")
@@ -579,3 +579,16 @@ def test_supprimer_demande_employe_returns_403(
     assert content["message"]
     assert Demande.objects.filter(pk=pk).exists()
 
+
+@pytest.mark.django_db
+def test_supprimer_demande_unknown_returns_404(
+    authenticated_admin_api_client_for_test,
+    demande_for_test,
+):
+    response = authenticated_admin_api_client_for_test.delete(
+        "/api/demandes/99999",
+    )
+    assert response.status_code == 404
+    content = response.json()
+    assert "detail" in content
+    assert Demande.objects.filter(pk=demande_for_test.pk).exists()
