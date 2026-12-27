@@ -87,3 +87,8 @@ class EmployeSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["id", "nom", "email", "role"]
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    motDePasse = serializers.CharField(source="mot_de_passe", trim_whitespace=False)

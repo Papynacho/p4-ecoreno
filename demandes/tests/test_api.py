@@ -654,3 +654,15 @@ def test_get_employes_unauthenticated_returns_401(api_client_for_test):
     assert response.status_code == 401
     content = response.json()
     assert "detail" in content
+
+
+@pytest.mark.django_db
+def test_auth_login_success(api_client_for_test, employe_for_test):
+    body = {"email": employe_for_test.email, "motDePasse": "test123"}
+    response = api_client_for_test.post("/api/auth/login", body, format="json")
+    assert response.status_code == 200
+    content = response.json()
+    assert set(content) == {"token"}
+    api_client_for_test.credentials(HTTP_AUTHORIZATION=f"Token {content['token']}")
+    response = api_client_for_test.get("/api/demandes")
+    assert response.status_code == 200

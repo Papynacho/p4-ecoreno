@@ -2,7 +2,9 @@ from django.db import transaction
 from django.urls import reverse
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from demandes.models import Demande
 from demandes.serializers import (
@@ -12,6 +14,7 @@ from demandes.serializers import (
     DemandeSerializer,
     DemandeUpdateSerializer,
     EmployeSerializer,
+    LoginSerializer,
 )
 from demandes.services import (
     changer_assignation,
@@ -19,6 +22,7 @@ from demandes.services import (
     creer_demande,
     lister_employes,
     modifier_demande,
+    se_connecter,
     supprimer_demande,
 )
 
@@ -85,3 +89,14 @@ class EmployeViewSet(viewsets.ViewSet):
     def list(self, request):
         employes = lister_employes(request.user)
         return Response(EmployeSerializer(employes, many=True).data)
+
+
+class LoginView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        cle = se_connecter(**serializer.validated_data)
+        return Response({"token": cle})

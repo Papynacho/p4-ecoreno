@@ -1,6 +1,8 @@
 from decimal import Decimal
 
+from django.contrib.auth import authenticate
 from django.utils import timezone
+from rest_framework.authtoken.models import Token
 
 from accounts.models import Role, User
 from demandes.models import Demande, Statut, TypeRenovation
@@ -41,6 +43,10 @@ class MontantRequis(Exception):
 
 
 class NonAutorise(Exception):
+    """Raised when a user lacks the rights for the requested action."""
+
+
+class IdentifiantsInvalides(Exception):
     """Raised when a user lacks the rights for the requested action."""
 
 
@@ -143,3 +149,11 @@ def lister_employes(utilisateur):
     if utilisateur.role != Role.ADMIN:
         raise NonAutorise("Vous n'avez pas l'autorisation de lister les employés")
     return User.objects.order_by("nom")
+
+
+def se_connecter(email, mot_de_passe):
+    utilisateur = authenticate(username=email, password=mot_de_passe)
+    if utilisateur is None:
+        raise IdentifiantsInvalides("Email ou mot de passe incorrect")
+    token, _ = Token.objects.get_or_create(user=utilisateur)
+    return token.key
