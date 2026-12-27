@@ -531,3 +531,23 @@ def test_put_assignation_unknown_demande_returns_404(
     assert response.status_code == 404
     demande_for_test.refresh_from_db()
     assert demande_for_test.employe.nom == "Pierre"
+
+
+@pytest.mark.django_db
+def test_put_assignation_unknown_employe_returns_400(
+    authenticated_admin_api_client_for_test,
+    demande_for_test,
+    autre_employe_for_test,
+):
+    body = {
+        "employeId": 9999999,
+    }
+    response = authenticated_admin_api_client_for_test.put(
+        f"/api/demandes/{demande_for_test.pk}/assignation", body, format="json"
+    )
+    assert response.status_code == 400
+    content = response.json()
+    assert "employeId" in content
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.employe.nom == "Pierre"
+    assert "does not exist" in str(content)
