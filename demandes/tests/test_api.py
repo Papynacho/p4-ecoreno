@@ -564,3 +564,18 @@ def test_supprimer_demande_admin_success(
     assert content["code"] == "DEMANDE_SUPPRIMEE"
     assert content["message"]
     assert not Demande.objects.filter(pk=pk).exists()
+
+
+@pytest.mark.django_db
+def test_supprimer_demande_employe_returns_403(
+        authenticated_api_client_for_test,
+        demande_for_test,
+):
+    pk = demande_for_test.pk
+    response = authenticated_api_client_for_test.delete(f"/api/demandes/{pk}")
+    assert response.status_code == 403
+    content = response.json()
+    assert content["code"] == "NON_AUTORISE"
+    assert content["message"]
+    assert Demande.objects.filter(pk=pk).exists()
+
