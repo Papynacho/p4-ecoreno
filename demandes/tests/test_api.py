@@ -513,3 +513,21 @@ def test_put_assignation_by_employee_returns_403(
     assert content["message"]
     demande_for_test.refresh_from_db()
     assert demande_for_test.employe.nom == "Pierre"
+
+
+@pytest.mark.django_db
+def test_put_assignation_unknown_demande_returns_404(
+    authenticated_admin_api_client_for_test,
+    demande_for_test,
+    autre_employe_for_test,
+):
+
+    body = {
+        "employeId": autre_employe_for_test.pk,
+    }
+    response = authenticated_admin_api_client_for_test.put(
+        "/api/demandes/99999/assignation", body, format="json"
+    )
+    assert response.status_code == 404
+    demande_for_test.refresh_from_db()
+    assert demande_for_test.employe.nom == "Pierre"
