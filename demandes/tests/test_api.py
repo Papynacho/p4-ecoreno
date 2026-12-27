@@ -621,3 +621,17 @@ def test_supprimer_demande_unauthenticated_returns_401(
     content = response.json()
     assert "detail" in content
     assert Demande.objects.filter(pk=demande_for_test.pk).exists()
+
+
+@pytest.mark.django_db
+def test_get_employes_admin_success(
+    authenticated_admin_api_client_for_test,
+    employe_for_test,
+    autre_employe_for_test,
+):
+    response = authenticated_admin_api_client_for_test.get("/api/employes")
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 3
+    assert {e["nom"] for e in content} == {"Pierre", "Jacqueline", "Admin"}
+    assert set(content[0]) == {"id", "nom", "email", "role"}

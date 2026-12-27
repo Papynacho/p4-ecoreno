@@ -11,11 +11,13 @@ from demandes.serializers import (
     DemandeFilterSerializer,
     DemandeSerializer,
     DemandeUpdateSerializer,
+    EmployeSerializer,
 )
 from demandes.services import (
     changer_assignation,
     changer_statut,
     creer_demande,
+    lister_employes,
     modifier_demande,
     supprimer_demande,
 )
@@ -77,3 +79,9 @@ class DemandeViewSet(
         return Response(
             {"code": "DEMANDE_SUPPRIMEE", "message": "La demande a été supprimée."}
         )
+
+
+class EmployeViewSet(viewsets.ViewSet):
+    def list(self, request):
+        employes = lister_employes(request.user)
+        return Response(EmployeSerializer(employes, many=True).data)

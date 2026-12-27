@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.utils import timezone
 
-from accounts.models import Role
+from accounts.models import Role, User
 from demandes.models import Demande, Statut, TypeRenovation
 
 TRANSITIONS = {
@@ -135,6 +135,11 @@ def modifier_demande(demande, utilisateur, **champs):
     # Apply each requested field to the demande
     for nom, valeur in champs.items():
         setattr(demande, nom, valeur)
-
     demande.save()
     return demande
+
+
+def lister_employes(utilisateur):
+    if utilisateur.role != Role.ADMIN:
+        raise NonAutorise("Vous n'avez pas l'autorisation de lister les employés")
+    return User.objects.order_by("nom")

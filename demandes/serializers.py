@@ -81,3 +81,9 @@ class AssignationSerializer(serializers.Serializer):
     employeId = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(), source="employe"
     )
+
+
+class EmployeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "nom", "email", "role"]
