@@ -646,3 +646,11 @@ def test_get_employes_employee_returns_403(
     content = response.json()
     assert content["code"] == "NON_AUTORISE"
     assert content["message"]
+
+
+@pytest.mark.django_db
+def test_get_employes_unauthenticated_returns_401(api_client_for_test):
+    response = api_client_for_test.get("/api/employes")
+    assert response.status_code == 401
+    content = response.json()
+    assert "detail" in content
