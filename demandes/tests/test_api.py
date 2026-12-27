@@ -635,3 +635,14 @@ def test_get_employes_admin_success(
     assert len(content) == 3
     assert {e["nom"] for e in content} == {"Pierre", "Jacqueline", "Admin"}
     assert set(content[0]) == {"id", "nom", "email", "role"}
+
+
+@pytest.mark.django_db
+def test_get_employes_employee_returns_403(
+    authenticated_api_client_for_test,
+):
+    response = authenticated_api_client_for_test.get("/api/employes")
+    assert response.status_code == 403
+    content = response.json()
+    assert content["code"] == "NON_AUTORISE"
+    assert content["message"]
