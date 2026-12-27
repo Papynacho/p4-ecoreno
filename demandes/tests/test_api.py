@@ -592,3 +592,20 @@ def test_supprimer_demande_unknown_returns_404(
     content = response.json()
     assert "detail" in content
     assert Demande.objects.filter(pk=demande_for_test.pk).exists()
+
+
+@pytest.mark.django_db
+def test_supprimer_demande_final_status_returns_409(
+    authenticated_admin_api_client_for_test,
+    demande_for_test,
+):
+    demande_for_test.statut = Statut.TERMINEE
+    demande_for_test.save()
+    response = authenticated_admin_api_client_for_test.delete(
+        f"/api/demandes/{demande_for_test.pk}"
+    )
+    assert response.status_code == 409
+    content = response.json()
+    assert content["code"] == "TRANSITION_INTERDITE"
+    assert content["message"]
+    assert Demande.objects.filter(pk=demande_for_test.pk).exists()
