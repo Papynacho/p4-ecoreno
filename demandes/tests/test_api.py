@@ -537,7 +537,6 @@ def test_put_assignation_unknown_demande_returns_404(
 def test_put_assignation_unknown_employe_returns_400(
     authenticated_admin_api_client_for_test,
     demande_for_test,
-    autre_employe_for_test,
 ):
     body = {
         "employeId": 9999999,
