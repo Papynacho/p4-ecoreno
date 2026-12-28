@@ -731,3 +731,11 @@ def test_get_clients_success(authenticated_api_client_for_test, client_for_test)
         "telephone": "",
         "adresseLogement": "17 rue des marrons - Besancon",
     }
+
+
+@pytest.mark.django_db
+def test_get_clients_unauthenticated_returns_401(api_client_for_test):
+    response = api_client_for_test.get("/api/clients")
+    assert response.status_code == 401
+    content = response.json()
+    assert "detail" in content
