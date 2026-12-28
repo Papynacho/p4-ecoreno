@@ -766,3 +766,49 @@ def test_post_client_success(authenticated_api_client_for_test):
         "telephone": "0637528545",
         "adresseLogement": "17 rue Mozart - Dijon",
     }
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "body, field",
+    [
+        (
+            {
+                "nom": "",
+                "email": "testclient@test.com",
+                "adresseLogement": "17 rue Mozart - Dijon",
+                "telephone": "",
+            },
+            "nom",
+        ),
+        (
+            {
+                "nom": "Testclient",
+                "email": "pas_un_email",
+                "adresseLogement": "17 rue Mozart - Dijon",
+                "telephone": "",
+            },
+            "email",
+        ),
+        (
+            {
+                "nom": "Testclient",
+                "email": "testclient@test.com",
+                "adresseLogement": "",
+                "telephone": "",
+            },
+            "adresseLogement",
+        ),
+    ],
+)
+def test_post_client_invalid_body_returns_400(
+    authenticated_api_client_for_test, body, field
+):
+
+    response = authenticated_api_client_for_test.post(
+        "/api/clients", body, format="json"
+    )
+    assert response.status_code == 400
+    assert Client.objects.count() == 0
+    content = response.json()
+    assert field in content
