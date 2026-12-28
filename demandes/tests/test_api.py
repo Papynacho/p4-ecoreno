@@ -828,3 +828,18 @@ def test_post_client_telephone_optional(authenticated_api_client_for_test):
     content = response.json()
     client = Client.objects.get(pk=content["id"])
     assert client.telephone == ""
+
+
+@pytest.mark.django_db
+def test_post_client_unauthenticated_returns_401(api_client_for_test):
+    body = {
+        "nom": "Testclient",
+        "email": "testclient@test.com",
+        "telephone": "0637528545",
+        "adresseLogement": "17 rue Mozart - Dijon",
+    }
+    response = api_client_for_test.post("/api/clients", body, format="json")
+    assert response.status_code == 401
+    assert Client.objects.count() == 0
+    content = response.json()
+    assert "detail" in content
