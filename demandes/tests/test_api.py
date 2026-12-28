@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import pytest
+from rest_framework.authtoken.models import Token
 
 from demandes.models import Demande, Statut, TypeRenovation
 from demandes.services import creer_demande
@@ -666,3 +667,13 @@ def test_auth_login_success(api_client_for_test, employe_for_test):
     api_client_for_test.credentials(HTTP_AUTHORIZATION=f"Token {content['token']}")
     response = api_client_for_test.get("/api/demandes")
     assert response.status_code == 200
+
+
+@pytest.mark.django_db
+def test_auth_login_unknown_email(api_client_for_test, employe_for_test):
+    body = {"email": "invalid@test.com", "motDePasse": "test789"}
+    response = api_client_for_test.post("/api/auth/login", body, format="json")
+    content = response.json()
+    assert content["code"] == "IDENTIFIANTS_INVALIDES"
+    assert content["message"]
+    assert Token.objects.count() == 0
