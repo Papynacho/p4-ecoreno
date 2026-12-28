@@ -689,3 +689,22 @@ def test_auth_login_wrong_password(api_client_for_test, employe_for_test):
     assert content["code"] == "IDENTIFIANTS_INVALIDES"
     assert content["message"]
     assert Token.objects.count() == 0
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "body, field",
+    [
+        ({"motDePasse": "test123"}, "email"),
+        ({"email": "pierre@test.com"}, "motDePasse"),
+        ({"email": "pas-un-email", "motDePasse": "test123"}, "email"),
+    ],
+)
+def test_auth_login_invalid_body_returns_400(
+    api_client_for_test, employe_for_test, body, field
+):
+    response = api_client_for_test.post("/api/auth/login", body, format="json")
+    assert response.status_code == 400
+    content = response.json()
+    assert field in content
+    assert Token.objects.count() == 0
