@@ -103,6 +103,8 @@ class LoginView(APIView):
         return Response({"token": cle})
 
 
-class ClientViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+class ClientViewSet(
+    mixins.CreateModelMixin, mixins.ListModelMixin, viewsets.GenericViewSet
+):
     queryset = Client.objects.order_by("nom")
     serializer_class = ClientSerializer
