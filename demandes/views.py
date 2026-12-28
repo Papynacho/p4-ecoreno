@@ -6,9 +6,10 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from demandes.models import Demande
+from demandes.models import Client, Demande
 from demandes.serializers import (
     AssignationSerializer,
+    ClientSerializer,
     DemandeCreateSerializer,
     DemandeFilterSerializer,
     DemandeSerializer,
@@ -100,3 +101,8 @@ class LoginView(APIView):
         serializer.is_valid(raise_exception=True)
         cle = se_connecter(**serializer.validated_data)
         return Response({"token": cle})
+
+
+class ClientViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    queryset = Client.objects.order_by("nom")
+    serializer_class = ClientSerializer

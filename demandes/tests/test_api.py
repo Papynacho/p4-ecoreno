@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest
 from rest_framework.authtoken.models import Token
 
-from demandes.models import Demande, Statut, TypeRenovation
+from demandes.models import Client, Demande, Statut, TypeRenovation
 from demandes.services import creer_demande
 
 
@@ -708,3 +708,26 @@ def test_auth_login_invalid_body_returns_400(
     content = response.json()
     assert field in content
     assert Token.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_get_clients_success(authenticated_api_client_for_test, client_for_test):
+    Client.objects.create(
+        nom="Adeline",
+        email="adeline@test.com",
+        telephone="0637528545",
+        adresse_logement="1 rue Maupassant - 25 Dôle",
+    )
+
+    response = authenticated_api_client_for_test.get("/api/clients")
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 2
+    assert [c["nom"] for c in content] == ["Adeline", "Kicasstou"]
+    assert content[1] == {
+        "id": client_for_test.pk,
+        "nom": "Kicasstou",
+        "email": "client@test.com",
+        "telephone": "",
+        "adresseLogement": "17 rue des marrons - Besancon",
+    }

@@ -92,3 +92,11 @@ class EmployeSerializer(serializers.ModelSerializer):
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     motDePasse = serializers.CharField(source="mot_de_passe", trim_whitespace=False)
+
+
+class ClientSerializer(serializers.ModelSerializer):
+    adresseLogement = serializers.CharField(source="adresse_logement")
+
+    class Meta:
+        model = Client
+        fields = ["id", "nom", "email", "telephone", "adresseLogement"]
