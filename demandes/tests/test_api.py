@@ -678,3 +678,14 @@ def test_auth_login_unknown_email(api_client_for_test, employe_for_test):
     assert content["code"] == "IDENTIFIANTS_INVALIDES"
     assert content["message"]
     assert Token.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_auth_login_wrong_password(api_client_for_test, employe_for_test):
+    body = {"email": employe_for_test.email, "motDePasse": "test789"}
+    response = api_client_for_test.post("/api/auth/login", body, format="json")
+    assert response.status_code == 401
+    content = response.json()
+    assert content["code"] == "IDENTIFIANTS_INVALIDES"
+    assert content["message"]
+    assert Token.objects.count() == 0
