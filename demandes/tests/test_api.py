@@ -843,3 +843,22 @@ def test_post_client_unauthenticated_returns_401(api_client_for_test):
     assert Client.objects.count() == 0
     content = response.json()
     assert "detail" in content
+
+
+@pytest.mark.django_db
+def test_get_schema_without_token_returns_200(api_client_for_test):
+    response = api_client_for_test.get("/api/schema", {"format": "json"})
+    assert response.status_code == 200
+    content = response.json()
+    assert content["info"]["title"] == "EcoRéno API"
+    assert "/api/demandes" in content["paths"]
+    assert "/api/clients" in content["paths"]
+    assert "/api/employes" in content["paths"]
+
+
+@pytest.mark.django_db
+def test_get_docs_without_token_returns_200(api_client_for_test):
+    response = api_client_for_test.get("/api/docs")
+    assert response.status_code == 200
+    html = response.content.decode()
+    assert "EcoRéno API" in html
