@@ -89,6 +89,13 @@ class DemandeViewSet(
 
 
 class EmployeViewSet(viewsets.ViewSet):
+    @extend_schema(
+        responses={
+            200: EmployeSerializer(many=True),
+            401: OpenApiResponse(description="Authentification requise"),
+            403: OpenApiResponse(description="Réservé aux administrateurs"),
+        },
+    )
     def list(self, request):
         employes = lister_employes(request.user)
         return Response(EmployeSerializer(employes, many=True).data)

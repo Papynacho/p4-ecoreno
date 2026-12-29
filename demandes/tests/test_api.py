@@ -871,3 +871,13 @@ def test_schema_documents_login(api_client_for_test):
     content = response.json()
     login = content["paths"]["/api/auth/login"]["post"]
     assert set(login["responses"]) == {"200", "400", "401"}
+
+
+@pytest.mark.django_db
+def test_schema_documents_employes(api_client_for_test):
+    response = api_client_for_test.get("/api/schema", {"format": "json"})
+    assert response.status_code == 200
+    content = response.json()
+    operation = content["paths"]["/api/employes"]["get"]
+    assert set(operation["responses"]) == {"200", "401", "403"}
+    assert "content" in operation["responses"]["200"]
