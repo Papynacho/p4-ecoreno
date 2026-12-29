@@ -48,6 +48,14 @@ class DemandeViewSet(
             queryset = queryset.filter(type_renovation=type_renovation)
         return queryset
 
+    @extend_schema(
+        request=DemandeCreateSerializer,
+        responses={
+            201: DemandeSerializer,
+            400: OpenApiResponse(description="Corps invalide"),
+            401: OpenApiResponse(description="Authentification requise"),
+        },
+    )
     def create(self, request):
         serializer = DemandeCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
