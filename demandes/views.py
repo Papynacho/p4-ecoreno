@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.urls import reverse
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
@@ -16,6 +17,7 @@ from demandes.serializers import (
     DemandeUpdateSerializer,
     EmployeSerializer,
     LoginSerializer,
+    TokenSerializer,
 )
 from demandes.services import (
     changer_assignation,
@@ -92,6 +94,14 @@ class EmployeViewSet(viewsets.ViewSet):
         return Response(EmployeSerializer(employes, many=True).data)
 
 
+@extend_schema(
+    request=LoginSerializer,
+    responses={
+        200: TokenSerializer,
+        400: OpenApiResponse(description="Corps invalide"),
+        401: OpenApiResponse(description="Email ou mot de passe incorrect"),
+    },
+)
 class LoginView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]

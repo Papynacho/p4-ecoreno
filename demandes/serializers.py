@@ -100,3 +100,7 @@ class ClientSerializer(serializers.ModelSerializer):
     class Meta:
         model = Client
         fields = ["id", "nom", "email", "telephone", "adresseLogement"]
+
+
+class TokenSerializer(serializers.Serializer):
+    token = serializers.CharField()

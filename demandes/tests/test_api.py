@@ -862,3 +862,12 @@ def test_get_docs_without_token_returns_200(api_client_for_test):
     assert response.status_code == 200
     html = response.content.decode()
     assert "EcoRéno API" in html
+
+
+@pytest.mark.django_db
+def test_schema_documents_login(api_client_for_test):
+    response = api_client_for_test.get("/api/schema", {"format": "json"})
+    assert response.status_code == 200
+    content = response.json()
+    login = content["paths"]["/api/auth/login"]["post"]
+    assert set(login["responses"]) == {"200", "400", "401"}
