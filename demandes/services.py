@@ -47,13 +47,13 @@ class NonAutorise(Exception):
 
 
 class IdentifiantsInvalides(Exception):
-    """Raised when a user lacks the rights for the requested action."""
+    """Raised when the email or the password is incorrect."""
 
 
 def changer_statut(demande, nouveau_statut: Statut, utilisateur):
     if utilisateur.role != Role.ADMIN and demande.employe_id != utilisateur.pk:
         raise NonAutorise(
-            "Vous n'avez pas l'autorisation de modifier cette demande :  {demande.reference}"
+            f"Vous n'avez pas l'autorisation de modifier cette demande :  {demande.reference}"
         )
     if nouveau_statut not in TRANSITIONS[demande.statut]:
         raise TransitionInterdite(
@@ -74,7 +74,7 @@ def changer_statut(demande, nouveau_statut: Statut, utilisateur):
 def changer_assignation(demande, nouvel_employe, utilisateur):
     if utilisateur.role != Role.ADMIN:
         raise NonAutorise(
-            "Vous n'avez pas l'autorisation de réassigner cette demande :  {demande.reference}"
+            f"Vous n'avez pas l'autorisation de réassigner cette demande :  {demande.reference}"
         )
     demande.employe = nouvel_employe
     demande.save()
@@ -121,7 +121,7 @@ def creer_demande(client, description, type_renovation, utilisateur):
 def modifier_demande(demande, utilisateur, **champs):
     if utilisateur.role != Role.ADMIN and demande.employe_id != utilisateur.pk:
         raise NonAutorise(
-            "Vous n'avez pas l'autorisation de modifier cette demande :  {demande.reference}"
+            f"Vous n'avez pas l'autorisation de modifier cette demande :  {demande.reference}"
         )
     if demande.statut in STATUTS_NON_MODIFIABLES:
         raise TransitionInterdite(
