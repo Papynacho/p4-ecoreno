@@ -1,6 +1,6 @@
 from django.db import transaction
 from django.urls import reverse
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
@@ -30,6 +30,23 @@ from demandes.services import (
 )
 
 
+@extend_schema_view(
+    list=extend_schema(
+        parameters=[DemandeFilterSerializer],
+        responses={
+            200: DemandeSerializer(many=True),
+            400: OpenApiResponse(description="Filtre inconnu"),
+            401: OpenApiResponse(description="Authentification requise"),
+        },
+    ),
+    retrieve=extend_schema(
+        responses={
+            200: DemandeSerializer,
+            401: OpenApiResponse(description="Authentification requise"),
+            404: OpenApiResponse(description="Demande introuvable"),
+        },
+    ),
+)
 class DemandeViewSet(
     mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
 ):
@@ -158,6 +175,21 @@ class LoginView(APIView):
         return Response({"token": cle})
 
 
+@extend_schema_view(
+    list=extend_schema(
+        responses={
+            200: ClientSerializer(many=True),
+            401: OpenApiResponse(description="Authentification requise"),
+        },
+    ),
+    create=extend_schema(
+        responses={
+            201: ClientSerializer,
+            400: OpenApiResponse(description="Corps invalide"),
+            401: OpenApiResponse(description="Authentification requise"),
+        },
+    ),
+)
 class ClientViewSet(
     mixins.CreateModelMixin, mixins.ListModelMixin, viewsets.GenericViewSet
 ):

@@ -910,3 +910,36 @@ def test_schema_documents_demande_request_bodies(
     operation = response.json()["paths"][path][method]
     body = operation["requestBody"]["content"]["application/json"]["schema"]
     assert body["$ref"] == f"#/components/schemas/{schema}"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "method, path",
+    [("GET", "/api/demandes/1"), ("PUT", "/api/demandes/1/assignation")],
+)
+def test_demande_routes_without_token_return_401(api_client_for_test, method, path):
+    response = api_client_for_test.generic(method, path)
+    assert response.status_code == 401
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "method, path, codes",
+    [
+        ("post", "/api/auth/login", {"200", "400", "401"}),
+        ("get", "/api/clients", {"200", "401"}),
+        ("post", "/api/clients", {"201", "400", "401"}),
+        ("get", "/api/demandes", {"200", "400", "401"}),
+        ("post", "/api/demandes", {"201", "400", "401"}),
+        ("get", "/api/demandes/{id}", {"200", "401", "404"}),
+        ("put", "/api/demandes/{id}", {"200", "400", "401", "403", "404", "409"}),
+        ("delete", "/api/demandes/{id}", {"200", "401", "403", "404", "409"}),
+        ("put", "/api/demandes/{id}/assignation", {"200", "400", "401", "403", "404"}),
+        ("get", "/api/employes", {"200", "401", "403"}),
+    ],
+)
+def test_schema_documents_response_codes(api_client_for_test, method, path, codes):
+    response = api_client_for_test.get("/api/schema", {"format": "json"})
+    assert response.status_code == 200
+    operation = response.json()["paths"][path][method]
+    assert set(operation["responses"]) == codes
