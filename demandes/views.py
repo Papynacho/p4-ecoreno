@@ -67,6 +67,17 @@ class DemandeViewSet(
             headers={"Location": location},
         )
 
+    @extend_schema(
+        request=DemandeUpdateSerializer,
+        responses={
+            200: DemandeSerializer,
+            400: OpenApiResponse(description="Corps invalide ou montant requis"),
+            401: OpenApiResponse(description="Authentification requise"),
+            403: OpenApiResponse(description="Demande non assignée à l'employé"),
+            404: OpenApiResponse(description="Demande introuvable"),
+            409: OpenApiResponse(description="Transition ou modification interdite"),
+        },
+    )
     def update(self, request, pk=None):
         demande = self.get_object()
         serializer = DemandeUpdateSerializer(data=request.data)
@@ -80,6 +91,16 @@ class DemandeViewSet(
                 changer_statut(demande, nouveau_statut, request.user)
         return Response(DemandeSerializer(demande).data)
 
+    @extend_schema(
+        request=AssignationSerializer,
+        responses={
+            200: DemandeSerializer,
+            400: OpenApiResponse(description="Employé inconnu ou corps invalide"),
+            401: OpenApiResponse(description="Authentification requise"),
+            403: OpenApiResponse(description="Réservé aux administrateurs"),
+            404: OpenApiResponse(description="Demande introuvable"),
+        },
+    )
     @action(detail=True, methods=["put"], url_path="assignation")
     def assignation(self, request, pk=None):
         demande = self.get_object()
@@ -88,6 +109,15 @@ class DemandeViewSet(
         changer_assignation(demande, serializer.validated_data["employe"], request.user)
         return Response(DemandeSerializer(demande).data)
 
+    @extend_schema(
+        responses={
+            200: OpenApiResponse(description="Demande supprimée : {code, message}"),
+            401: OpenApiResponse(description="Authentification requise"),
+            403: OpenApiResponse(description="Réservé aux administrateurs"),
+            404: OpenApiResponse(description="Demande introuvable"),
+            409: OpenApiResponse(description="Demande terminée ou refusée"),
+        },
+    )
     def destroy(self, request, pk=None):
         demande = self.get_object()
         supprimer_demande(demande, request.user)

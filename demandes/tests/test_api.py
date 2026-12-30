@@ -892,3 +892,21 @@ def test_schema_documents_create_demande(api_client_for_test):
     body = operation["requestBody"]["content"]["application/json"]["schema"]
     assert body["$ref"] == "#/components/schemas/DemandeCreate"
     assert set(operation["responses"]) == {"201", "400", "401"}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "path, method, schema",
+    [
+        ("/api/demandes/{id}", "put", "DemandeUpdate"),
+        ("/api/demandes/{id}/assignation", "put", "Assignation"),
+    ],
+)
+def test_schema_documents_demande_request_bodies(
+    api_client_for_test, path, method, schema
+):
+    response = api_client_for_test.get("/api/schema", {"format": "json"})
+    assert response.status_code == 200
+    operation = response.json()["paths"][path][method]
+    body = operation["requestBody"]["content"]["application/json"]["schema"]
+    assert body["$ref"] == f"#/components/schemas/{schema}"
