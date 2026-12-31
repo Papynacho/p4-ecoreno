@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework.authtoken",
     "drf_spectacular",
+    "web",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
