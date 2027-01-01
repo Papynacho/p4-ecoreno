@@ -1,4 +1,5 @@
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from demandes.services import IdentifiantsInvalides, verifier_identifiants
@@ -17,5 +18,6 @@ def connexion(request):
     return render(request, "web/connexion.html")
 
 
+@login_required
 def liste_demandes(request):
     return render(request, "web/liste_demandes.html")
