@@ -151,9 +151,15 @@ def lister_employes(utilisateur):
     return User.objects.order_by("nom")
 
 
-def se_connecter(email, mot_de_passe):
+def verifier_identifiants(email, mot_de_passe):
+    """Return the user matching the credentials, or raise IdentifiantsInvalides."""
     utilisateur = authenticate(username=email, password=mot_de_passe)
     if utilisateur is None:
         raise IdentifiantsInvalides("Email ou mot de passe incorrect")
+    return utilisateur
+
+
+def se_connecter(email, mot_de_passe):
+    utilisateur = verifier_identifiants(email, mot_de_passe)
     token, _ = Token.objects.get_or_create(user=utilisateur)
     return token.key
