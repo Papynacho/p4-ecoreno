@@ -1,5 +1,21 @@
-from django.shortcuts import render
+from django.contrib.auth import login
+from django.shortcuts import redirect, render
+
+from demandes.services import IdentifiantsInvalides, verifier_identifiants
 
 
 def connexion(request):
+    if request.method == "POST":
+        try:
+            utilisateur = verifier_identifiants(
+                request.POST["email"], request.POST["mot_de_passe"]
+            )
+        except IdentifiantsInvalides as erreur:
+            return render(request, "web/connexion.html", {"erreur": str(erreur)})
+        login(request, utilisateur)
+        return redirect("liste_demandes")
     return render(request, "web/connexion.html")
+
+
+def liste_demandes(request):
+    return render(request, "web/liste_demandes.html")
