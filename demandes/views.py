@@ -23,6 +23,7 @@ from demandes.services import (
     changer_assignation,
     changer_statut,
     creer_demande,
+    lister_demandes,
     lister_employes,
     modifier_demande,
     se_connecter,
@@ -54,16 +55,11 @@ class DemandeViewSet(
     serializer_class = DemandeSerializer
 
     def get_queryset(self):
-        queryset = super().get_queryset()
         filters = DemandeFilterSerializer(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
         statut = filters.validated_data.get("statut")
-        if statut:
-            queryset = queryset.filter(statut=statut)
         type_renovation = filters.validated_data.get("type")
-        if type_renovation:
-            queryset = queryset.filter(type_renovation=type_renovation)
-        return queryset
+        return lister_demandes(statut=statut, type_renovation=type_renovation)
 
     @extend_schema(
         request=DemandeCreateSerializer,

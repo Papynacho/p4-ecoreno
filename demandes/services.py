@@ -163,3 +163,13 @@ def se_connecter(email, mot_de_passe):
     utilisateur = verifier_identifiants(email, mot_de_passe)
     token, _ = Token.objects.get_or_create(user=utilisateur)
     return token.key
+
+
+def lister_demandes(statut=None, type_renovation=None):
+    """Return the demandes matching the optional statut and type filters."""
+    queryset = Demande.objects.select_related("client", "employe")
+    if statut:
+        queryset = queryset.filter(statut=statut)
+    if type_renovation:
+        queryset = queryset.filter(type_renovation=type_renovation)
+    return queryset
