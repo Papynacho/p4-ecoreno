@@ -4,5 +4,9 @@
 
 {% block contenu %}
 <h1>Demandes</h1>
-<p>Connecté : {{ user.email }}</p>
+{% for demande in demandes %}
+  <p>{{ demande.reference }} – {{ demande.client.nom }} – {{ demande.get_statut_display }}</p>
+{% empty %}
+  <p>Aucune demande ne correspond à ces filtres</p>
+{% endfor %}
 {% endblock %}
