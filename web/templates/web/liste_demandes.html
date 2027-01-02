@@ -4,8 +4,34 @@
 
 {% block contenu %}
 <h1>Demandes</h1>
+<form method="get" action="{% url 'liste_demandes' %}">
+  <label for="statut">Statut</label>
+  <select name="statut" id="statut">
+    <option value="">Tous</option>
+    {% for valeur, libelle in statuts %}
+      <option value="{{ valeur }}"{% if valeur == statut_actuel %} selected{% endif %}>{{ libelle }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="type">Type de rénovation</label>
+  <select name="type" id="type">
+    <option value="">Tous</option>
+    {% for valeur, libelle in types %}
+      <option value="{{ valeur }}"{% if valeur == type_actuel %} selected{% endif %}>{{ libelle }}</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit">Filtrer</button>
+  <a href="{% url 'liste_demandes' %}">Réinitialiser</a>
+</form>
+
 {% for demande in demandes %}
-  <p>{{ demande.reference }} – {{ demande.client.nom }} – {{ demande.get_statut_display }}</p>
+  <p>
+    {{ demande.reference }} –
+    {{ demande.client.nom }} –
+    {{ demande.get_type_renovation_display }} –
+    {{ demande.get_statut_display }}
+  </p>
 {% empty %}
   <p>Aucune demande ne correspond à ces filtres</p>
 {% endfor %}

@@ -2,6 +2,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
+from demandes.models import Statut, TypeRenovation
 from demandes.services import (
     IdentifiantsInvalides,
     lister_demandes,
@@ -24,8 +25,17 @@ def connexion(request):
 
 @login_required
 def liste_demandes(request):
-    demandes = lister_demandes(
-        statut=request.GET.get("statut"),
-        type_renovation=request.GET.get("type"),
+    statut = request.GET.get("statut")
+    type_renovation = request.GET.get("type")
+    demandes = lister_demandes(statut=statut, type_renovation=type_renovation)
+    return render(
+        request,
+        "web/liste_demandes.html",
+        {
+            "demandes": demandes,
+            "statuts": Statut.choices,
+            "types": TypeRenovation.choices,
+            "statut_actuel": statut,
+            "type_actuel": type_renovation,
+        },
     )
-    return render(request, "web/liste_demandes.html", {"demandes": demandes})
