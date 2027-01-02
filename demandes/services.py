@@ -172,4 +172,4 @@ def lister_demandes(statut=None, type_renovation=None):
         queryset = queryset.filter(statut=statut)
     if type_renovation:
         queryset = queryset.filter(type_renovation=type_renovation)
-    return queryset
+    return queryset.order_by("-reference")
